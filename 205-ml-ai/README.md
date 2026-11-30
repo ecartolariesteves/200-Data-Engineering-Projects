@@ -9,6 +9,7 @@ Learning journey from classical ML to LLM agents. Each project builds on the pre
 | 205.01 | [Flight Price Predictor](./205.01-flight-price-predictor) | scikit-learn, Streamlit | ✅ Step 1 |
 | 205.02 | Document Chatbot | Hugging Face, ChromaDB | 🔜 Step 2 |
 | 205.03 | Autonomous Agent | LangChain, Ollama | 🔜 Step 3 |
+| 205.003 | [Local Mail Assistant](./205.003-local-mail-assistant) | Ollama (CPU-only), Python | 🚧 Phase 1 |
 
 ## Stack
 - Python 3.10+
