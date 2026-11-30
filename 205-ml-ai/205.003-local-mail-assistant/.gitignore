@@ -3,3 +3,6 @@
 .venv/
 # Valoraciones: contienen el texto de tus emails, no se suben
 data/
+
+# Configuración de VS Code de este proyecto (depurar con F5): sí se sube
+!.vscode/

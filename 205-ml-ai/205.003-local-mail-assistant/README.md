@@ -102,6 +102,16 @@ Comprueba los nombres exactos en [ollama.com/library](https://ollama.com/library
 - **`keep_alive`** (en `config.toml`) mantiene el modelo cargado en RAM tras usarlo; así solo la primera petición es lenta.
 - `cli.py` (terminal) y `ui.py` (pantalla) son dos caras de la misma lógica: ambos usan `actions.py` + `llm.py`.
 
+## Depurar línea a línea (VS Code)
+
+1. Abre **esta carpeta** en VS Code: `code .` desde `205.003-local-mail-assistant`.
+2. Instala la extensión recomendada *Python Debugger* si te la ofrece.
+3. Pon un punto de interrupción (clic a la izquierda del número de línea) y pulsa **F5**:
+   - **🖥️ Pantalla (Streamlit) – debug**: abre la pantalla; al enviar un email se para en tus puntos.
+   - **⌨️ Terminal – traducir ejemplo**: lo mismo con `examples/email_es.txt`, sin navegador.
+
+Puntos interesantes: `ui.py` → `if text:` · `actions.py` → `build_prompt` · `llm.py` → `self.last_payload = payload` (petición completa) y `chunk = json.loads(line)` (cada trozo que llega de Ollama).
+
 ## Personalizar
 
 - **Prompts**: edita `prompts/<accion>.md`. Variables: `{texto}`, `{idioma}`, `{tono}`, `{firma}`.

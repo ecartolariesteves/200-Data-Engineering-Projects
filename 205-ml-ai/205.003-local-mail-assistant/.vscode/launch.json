@@ -1,0 +1,42 @@
+{
+  // Abre ESTA carpeta en VS Code (205.003-local-mail-assistant) y pulsa F5.
+  // Requiere la extensión "Python Debugger" (ms-python.debugpy).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Pantalla de chat con el depurador enganchado: pon un punto rojo y envía un email.
+      "name": "🖥️ Pantalla (Streamlit) – debug",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run", "src/mail_assistant/ui.py",
+        "--server.fileWatcherType", "none",
+        "--browser.gatherUsageStats", "false",
+        "--client.toolbarMode", "minimal"
+      ],
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      // Terminal: traduce el email de ejemplo. Más simple para seguir el flujo paso a paso.
+      "name": "⌨️ Terminal – traducir ejemplo",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mail_assistant.cli",
+      "args": ["traducir", "examples/email_es.txt", "--stats"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "🧪 Tests (pytest)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false
+    }
+  ]
+}
