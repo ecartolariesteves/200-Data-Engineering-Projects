@@ -1,0 +1,22 @@
+[project]
+name = "mail-assistant"
+version = "0.1.0"
+description = "Asistente local de emails (traducir, formalizar, acortar) con LLM en CPU vía Ollama"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+mail = "mail_assistant.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

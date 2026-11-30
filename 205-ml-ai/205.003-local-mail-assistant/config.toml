@@ -1,0 +1,10 @@
+[llm]
+# Modelos recomendados para CPU (ver README → "Elegir modelo")
+model = "gemma4:e4b"
+host = "http://localhost:11434"
+temperature = 0.2   # bajo = más fiel al original
+
+[email]
+default_target_language = "inglés"
+default_tone = "profesional y cordial"
+signature_name = "Edgar"

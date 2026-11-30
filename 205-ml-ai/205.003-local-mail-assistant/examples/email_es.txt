@@ -1,0 +1,8 @@
+Hola John,
+
+te escribo para confirmar que el informe de Power BI con los datos de octubre estara listo el viernes. Necesitariamos que nos envieis el fichero de ventas actualizado antes del miercoles para poder cargarlo en Fabric.
+
+Si hay algun problema con los plazos dimelo y lo vemos.
+
+Un saludo,
+Edgar
