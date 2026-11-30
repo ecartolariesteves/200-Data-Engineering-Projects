@@ -16,11 +16,13 @@ class OllamaError(RuntimeError):
 
 
 class OllamaClient:
-    def __init__(self, host: str, model: str, temperature: float = 0.2, timeout: int = 300):
+    def __init__(self, host: str, model: str, temperature: float = 0.2, timeout: int = 300,
+                 keep_alive: str = "60m"):
         self.host = host.rstrip("/")
         self.model = model
         self.temperature = temperature
         self.timeout = timeout
+        self.keep_alive = keep_alive  # tiempo que el modelo sigue cargado en RAM tras usarlo
 
     def _post(self, path: str, payload: dict):
         req = urllib.request.Request(
@@ -52,6 +54,7 @@ class OllamaClient:
                 {"role": "user", "content": user},
             ],
             "stream": True,
+            "keep_alive": self.keep_alive,
             "options": {"temperature": self.temperature},
         }
         with self._post("/api/chat", payload) as resp:
@@ -67,6 +70,11 @@ class OllamaClient:
                 if chunk.get("done"):
                     self.last_stats = chunk
                     break
+
+    def preload(self) -> None:
+        """Carga el modelo en memoria sin generar nada (petición vacía a /api/generate)."""
+        with self._post("/api/generate", {"model": self.model, "keep_alive": self.keep_alive}) as resp:
+            resp.read()
 
     def chat(self, system: str, user: str) -> str:
         return "".join(self.chat_stream(system, user))

@@ -6,10 +6,12 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+ui = ["streamlit>=1.40"]
+dev = ["pytest>=8", "streamlit>=1.40"]
 
 [project.scripts]
 mail = "mail_assistant.cli:main"
+mail-ui = "mail_assistant.launcher:main"
 
 [build-system]
 requires = ["setuptools>=68"]

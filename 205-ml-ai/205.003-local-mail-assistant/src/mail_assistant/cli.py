@@ -54,7 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         print(e, file=sys.stderr)
         return 1
 
-    client = OllamaClient(settings.host, args.modelo, settings.temperature)
+    client = OllamaClient(settings.host, args.modelo, settings.temperature,
+                          keep_alive=settings.keep_alive)
     start = time.perf_counter()
     try:
         print_stream(client.chat_stream(load_system_prompt(), user_prompt))

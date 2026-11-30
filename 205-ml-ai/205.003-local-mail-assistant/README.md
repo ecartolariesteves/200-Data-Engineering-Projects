@@ -9,15 +9,15 @@ Asistente de emails que corre **100 % en local, sin GPU**: traduce, formaliza, a
 | LLM local (CPU) | Ollama + Gemma 4 E4B (por defecto) |
 | Cliente | Python 3.11+ (solo librería estándar) |
 | Prompts | Ficheros `.md` editables en `prompts/` |
-| Interfaz | CLI (`mail …`) · Streamlit en la fase 2 |
+| Interfaz | Pantalla de chat (Streamlit) · CLI (`mail …`) |
 
 ## Roadmap
 
 | Fase | Qué | Estado |
 |---|---|---|
 | 1 | CLI + prompts por acción + tests | ✅ |
-| 2 | Benchmark de modelos con emails reales (calidad vs. tokens/s) | 🔜 |
-| 3 | UI Streamlit: pegar → elegir acción → copiar | 🔜 |
+| 2 | Pantalla de chat: pegar → elegir acción → copiar | ✅ |
+| 3 | Benchmark de modelos con emails reales (calidad vs. tokens/s) | 🔜 |
 | 4 | Atajo de teclado global (portapapeles → resultado) | 🔜 |
 
 ## Instalación
@@ -36,6 +36,16 @@ pip install -e ".[dev]"
 ```
 
 ## Uso
+
+### Pantalla de chat (recomendado)
+
+```bash
+mail-ui
+```
+
+Se abre en el navegador (`http://localhost:8501`). Eliges la acción, el idioma y el tono en la barra lateral, pegas el email y pulsas Enter. El resultado tiene un botón de copiar arriba a la derecha. Para cerrarla: `Ctrl+C` en la terminal.
+
+### Terminal
 
 ```bash
 mail --listar                                  # acciones disponibles
@@ -62,6 +72,26 @@ Acciones: `traducir`, `formalizar`, `acortar`, `corregir`, `responder`.
 Cambia el modelo en `config.toml` o con `MAIL_ASSISTANT_MODEL=qwen3.5:4b`.
 Comprueba los nombres exactos en [ollama.com/library](https://ollama.com/library): las etiquetas cambian a menudo.
 
+## Cómo funciona
+
+```
+ Tú (pantalla o terminal)
+   │  email + acción ("traducir") + idioma + tono
+   ▼
+ actions.py ── lee prompts/traducir.md y rellena {texto}, {idioma}, {tono}, {firma}
+   │            + prompts/system.md (reglas: no inventar, solo devolver el email…)
+   ▼
+ llm.py ────── POST http://localhost:11434/api/chat  (API local de Ollama, streaming)
+   │
+   ▼
+ Ollama ────── ejecuta el modelo (gemma4:e4b) en la CPU y devuelve el texto palabra a palabra
+```
+
+- **Ollama** es el "motor": descarga modelos y los sirve en una API local en el puerto 11434. Nada sale a internet.
+- **El modelo** no se entrena ni se modifica: todo el comportamiento sale de los **prompts** (`prompts/*.md`).
+- **`keep_alive`** (en `config.toml`) mantiene el modelo cargado en RAM tras usarlo; así solo la primera petición es lenta.
+- `cli.py` (terminal) y `ui.py` (pantalla) son dos caras de la misma lógica: ambos usan `actions.py` + `llm.py`.
+
 ## Personalizar
 
 - **Prompts**: edita `prompts/<accion>.md`. Variables: `{texto}`, `{idioma}`, `{tono}`, `{firma}`.
@@ -79,7 +109,9 @@ Comprueba los nombres exactos en [ollama.com/library](https://ollama.com/library
 │   ├── llm.py           # cliente Ollama (streaming + tokens/s)
 │   ├── actions.py       # carga y rellena prompts
 │   ├── config.py
-│   └── cli.py
+│   ├── cli.py           # comando `mail`
+│   ├── ui.py            # pantalla de chat (Streamlit)
+│   └── launcher.py      # comando `mail-ui`
 ├── examples/            # emails de prueba
 └── tests/               # pytest, sin necesidad de Ollama
 ```

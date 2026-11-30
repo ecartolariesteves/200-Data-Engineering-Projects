@@ -3,6 +3,7 @@
 model = "gemma4:e4b"
 host = "http://localhost:11434"
 temperature = 0.2   # bajo = más fiel al original
+keep_alive = "60m"  # tiempo que el modelo sigue en RAM tras usarlo (evita la carga lenta)
 
 [email]
 default_target_language = "inglés"
