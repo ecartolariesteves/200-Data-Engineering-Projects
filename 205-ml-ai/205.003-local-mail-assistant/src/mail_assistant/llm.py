@@ -21,7 +21,7 @@ class _ThinkingUnsupported(OllamaError):
 
 class OllamaClient:
     def __init__(self, host: str, model: str, temperature: float = 0.2, timeout: int = 300,
-                 keep_alive: str = "60m", think: bool | None = False):
+                 keep_alive: str = "60m", think: bool | None = False, debug: bool = False):
         self.host = host.rstrip("/")
         self.model = model
         self.temperature = temperature
@@ -30,7 +30,10 @@ class OllamaClient:
         # think=False: desactiva el "razonamiento" oculto de modelos como Gemma 4 / Qwen 3.
         # Para traducir emails no aporta y en CPU puede multiplicar el tiempo de respuesta.
         self.think = think
+        self.debug = debug  # True: pide a Ollama las probabilidades de cada token y sus alternativas
         self.last_stats: dict | None = None
+        self.last_payload: dict | None = None  # petición exacta enviada (para el modo debug)
+        self.last_logprobs: list[dict] = []
         self.thinking_chars = 0
 
     def _post(self, path: str, payload: dict):
@@ -67,6 +70,7 @@ class OllamaClient:
 
     def _chat_stream(self, system: str, user: str) -> Iterator[str]:
         self.thinking_chars = 0
+        self.last_logprobs = []
         payload = {
             "model": self.model,
             "messages": [
@@ -79,6 +83,10 @@ class OllamaClient:
         }
         if self.think is not None:
             payload["think"] = self.think
+        if self.debug:
+            payload["logprobs"] = True
+            payload["top_logprobs"] = 5
+        self.last_payload = payload
         with self._post("/api/chat", payload) as resp:
             for line in resp:
                 if not line.strip():
@@ -86,6 +94,7 @@ class OllamaClient:
                 chunk = json.loads(line)
                 if "error" in chunk:
                     raise OllamaError(chunk["error"])
+                self.last_logprobs.extend(chunk.get("logprobs") or [])
                 msg = chunk.get("message", {})
                 self.thinking_chars += len(msg.get("thinking", "") or "")
                 text = msg.get("content", "")

@@ -17,8 +17,9 @@ Asistente de emails que corre **100 % en local, sin GPU**: traduce, formaliza, a
 |---|---|---|
 | 1 | CLI + prompts por acción + tests | ✅ |
 | 2 | Pantalla de chat: pegar → elegir acción → copiar | ✅ |
-| 3 | Benchmark de modelos con emails reales (calidad vs. tokens/s) | 🔜 |
-| 4 | Atajo de teclado global (portapapeles → resultado) | 🔜 |
+| 3 | Modo debug (probabilidades por palabra) + valoraciones 👍/👎 | ✅ |
+| 4 | Benchmark de modelos con emails reales (calidad vs. tokens/s) | 🔜 |
+| 5 | Atajo de teclado global (portapapeles → resultado) | 🔜 |
 
 ## Instalación
 
@@ -44,6 +45,15 @@ mail-ui
 ```
 
 Se abre en el navegador (`http://localhost:8501`). Eliges la acción, el idioma y el tono en la barra lateral, pegas el email y pulsas Enter. El resultado tiene un botón de copiar arriba a la derecha. Para cerrarla: `Ctrl+C` en la terminal.
+
+### Modo debug y valoraciones
+
+- **🔍 Modo debug** (barra lateral): debajo de cada respuesta aparece un desplegable con
+  - *Seguridad por palabra*: el texto coloreado (verde ≥ 90 %, amarillo 50–90 %, rojo < 50 %). Pasando el ratón ves qué otras palabras barajó el modelo.
+  - *Dónde dudó*: los puntos de menor seguridad y sus alternativas.
+  - *Petición enviada*: el JSON exacto que va a Ollama (modelo, temperatura, prompts…).
+  Requiere Ollama ≥ 0.12.11.
+- **👍/👎** debajo de cada respuesta, con comentario opcional. Se guarda en `data/feedback.jsonl` (no se sube a GitHub: contiene tus emails). En *📊 Mis valoraciones* ves el % de 👍 por modelo, acción y versión del prompt.
 
 ### Terminal
 

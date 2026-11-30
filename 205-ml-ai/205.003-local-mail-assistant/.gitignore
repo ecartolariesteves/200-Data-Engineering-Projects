@@ -1,3 +1,5 @@
 *.egg-info/
 .pytest_cache/
 .venv/
+# Valoraciones: contienen el texto de tus emails, no se suben
+data/
