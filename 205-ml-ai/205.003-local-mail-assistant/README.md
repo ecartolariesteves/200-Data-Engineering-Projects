@@ -121,7 +121,10 @@ Comprueba los nombres exactos en [ollama.com/library](https://ollama.com/library
 │   ├── config.py
 │   ├── cli.py           # comando `mail`
 │   ├── ui.py            # pantalla de chat (Streamlit)
-│   └── launcher.py      # comando `mail-ui`
+│   ├── launcher.py      # comando `mail-ui`
+│   ├── debug.py         # probabilidades → colores y dudas
+│   └── feedback.py      # valoraciones 👍/👎
+├── data/                # tus valoraciones (local, no se sube)
 ├── examples/            # emails de prueba
 └── tests/               # pytest, sin necesidad de Ollama
 ```
