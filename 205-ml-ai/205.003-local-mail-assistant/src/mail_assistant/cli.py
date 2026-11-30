@@ -10,7 +10,6 @@ Uso:
 
 import argparse
 import sys
-import time
 from pathlib import Path
 
 from .actions import available_actions, build_prompt, load_system_prompt
@@ -55,8 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     client = OllamaClient(settings.host, args.modelo, settings.temperature,
-                          keep_alive=settings.keep_alive)
-    start = time.perf_counter()
+                          keep_alive=settings.keep_alive, think=settings.think)
     try:
         print_stream(client.chat_stream(load_system_prompt(), user_prompt))
     except OllamaError as e:
@@ -64,9 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.stats:
-        tps = client.tokens_per_second()
-        extra = f" · {tps:.1f} tokens/s" if tps else ""
-        print(f"[{args.modelo}] {time.perf_counter() - start:.1f}s{extra}", file=sys.stderr)
+        print(f"[{client.stats_line()}]", file=sys.stderr)
     return 0
 
 

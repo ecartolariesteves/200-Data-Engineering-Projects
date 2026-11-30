@@ -4,8 +4,6 @@ Pantalla tipo chat (Streamlit): pegas el email, eliges la acción en la barra la
 Arrancar con:  mail-ui      (o: streamlit run src/mail_assistant/ui.py)
 """
 
-import time
-
 import streamlit as st
 
 from mail_assistant.actions import available_actions, build_prompt, load_system_prompt
@@ -92,9 +90,10 @@ if text:
 
     with st.chat_message("assistant"):
         box = st.empty()
-        client = OllamaClient(settings.host, model, settings.temperature, keep_alive=settings.keep_alive)
+        client = OllamaClient(settings.host, model, settings.temperature,
+                              keep_alive=settings.keep_alive, think=settings.think)
         prompt = build_prompt(action, text, idioma, tono, settings.signature_name)
-        out, start = "", time.perf_counter()
+        out = ""
         try:
             for chunk in client.chat_stream(load_system_prompt(), prompt):
                 out += chunk
@@ -103,7 +102,6 @@ if text:
             box.error(str(e))
             st.stop()
         box.code(out, language=None, wrap_lines=True)
-        tps = client.tokens_per_second()
-        stats = f"{model} · {time.perf_counter() - start:.1f}s" + (f" · {tps:.1f} tokens/s" if tps else "")
+        stats = client.stats_line()
         st.caption(stats)
     st.session_state.messages.append({"role": "assistant", "content": out, "stats": stats})

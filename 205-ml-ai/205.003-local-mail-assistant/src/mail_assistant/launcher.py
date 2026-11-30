@@ -7,7 +7,11 @@ from pathlib import Path
 
 def main() -> int:
     app = Path(__file__).with_name("ui.py")
-    opts = ["--client.toolbarMode", "minimal", "--browser.gatherUsageStats", "false"]
+    opts = [
+        "--client.toolbarMode", "minimal",
+        "--browser.gatherUsageStats", "false",
+        "--server.fileWatcherType", "none",  # evita el error de watchdog en Windows + Python 3.13
+    ]
     return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app), *opts, *sys.argv[1:]])
 
 

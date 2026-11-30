@@ -20,6 +20,7 @@ class Settings:
     host: str
     temperature: float
     keep_alive: str
+    think: bool | None
     default_target_language: str
     default_tone: str
     signature_name: str
@@ -34,6 +35,7 @@ def load_settings(path: Path = DEFAULT_CONFIG) -> Settings:
         host=os.getenv("OLLAMA_HOST", llm.get("host", "http://localhost:11434")),
         temperature=float(llm.get("temperature", 0.2)),
         keep_alive=str(llm.get("keep_alive", "60m")),
+        think=llm.get("think", False),
         default_target_language=email.get("default_target_language", "inglés"),
         default_tone=email.get("default_tone", "profesional y cordial"),
         signature_name=email.get("signature_name", ""),

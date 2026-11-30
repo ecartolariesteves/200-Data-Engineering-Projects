@@ -15,14 +15,23 @@ class OllamaError(RuntimeError):
     pass
 
 
+class _ThinkingUnsupported(OllamaError):
+    pass
+
+
 class OllamaClient:
     def __init__(self, host: str, model: str, temperature: float = 0.2, timeout: int = 300,
-                 keep_alive: str = "60m"):
+                 keep_alive: str = "60m", think: bool | None = False):
         self.host = host.rstrip("/")
         self.model = model
         self.temperature = temperature
         self.timeout = timeout
         self.keep_alive = keep_alive  # tiempo que el modelo sigue cargado en RAM tras usarlo
+        # think=False: desactiva el "razonamiento" oculto de modelos como Gemma 4 / Qwen 3.
+        # Para traducir emails no aporta y en CPU puede multiplicar el tiempo de respuesta.
+        self.think = think
+        self.last_stats: dict | None = None
+        self.thinking_chars = 0
 
     def _post(self, path: str, payload: dict):
         req = urllib.request.Request(
@@ -35,6 +44,8 @@ class OllamaClient:
             return urllib.request.urlopen(req, timeout=self.timeout)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")
+            if e.code == 400 and "think" in body:
+                raise _ThinkingUnsupported(body) from e
             if e.code == 404 and "not found" in body:
                 raise OllamaError(
                     f"El modelo '{self.model}' no está descargado. Ejecuta: ollama pull {self.model}"
@@ -47,6 +58,15 @@ class OllamaClient:
 
     def chat_stream(self, system: str, user: str) -> Iterator[str]:
         """Devuelve el texto a trozos según lo genera el modelo (mejor experiencia en CPU)."""
+        try:
+            yield from self._chat_stream(system, user)
+        except _ThinkingUnsupported:
+            # El modelo no tiene modo "pensar": repetimos sin el parámetro
+            self.think = None
+            yield from self._chat_stream(system, user)
+
+    def _chat_stream(self, system: str, user: str) -> Iterator[str]:
+        self.thinking_chars = 0
         payload = {
             "model": self.model,
             "messages": [
@@ -57,6 +77,8 @@ class OllamaClient:
             "keep_alive": self.keep_alive,
             "options": {"temperature": self.temperature},
         }
+        if self.think is not None:
+            payload["think"] = self.think
         with self._post("/api/chat", payload) as resp:
             for line in resp:
                 if not line.strip():
@@ -64,7 +86,9 @@ class OllamaClient:
                 chunk = json.loads(line)
                 if "error" in chunk:
                     raise OllamaError(chunk["error"])
-                text = chunk.get("message", {}).get("content", "")
+                msg = chunk.get("message", {})
+                self.thinking_chars += len(msg.get("thinking", "") or "")
+                text = msg.get("content", "")
                 if text:
                     yield text
                 if chunk.get("done"):
@@ -80,10 +104,27 @@ class OllamaClient:
         return "".join(self.chat_stream(system, user))
 
     def tokens_per_second(self) -> float | None:
-        stats = getattr(self, "last_stats", None)
+        stats = self.last_stats
         if not stats or not stats.get("eval_duration"):
             return None
         return stats["eval_count"] / (stats["eval_duration"] / 1e9)
+
+    def stats_line(self) -> str:
+        """Desglose del tiempo: dónde se va cada segundo (útil para elegir modelo)."""
+        s = self.last_stats or {}
+        if not s:
+            return self.model
+        sec = lambda k: s.get(k, 0) / 1e9  # noqa: E731  (Ollama da nanosegundos)
+        parts = [f"{self.model} · total {sec('total_duration'):.1f}s"]
+        if sec("load_duration") >= 0.5:
+            parts.append(f"cargar modelo {sec('load_duration'):.1f}s")
+        parts.append(f"leer {s.get('prompt_eval_count', 0)} tok {sec('prompt_eval_duration'):.1f}s")
+        tps = self.tokens_per_second()
+        parts.append(f"escribir {s.get('eval_count', 0)} tok {sec('eval_duration'):.1f}s"
+                     + (f" ({tps:.1f} tok/s)" if tps else ""))
+        if self.thinking_chars:
+            parts.append(f"⚠️ pensó {self.thinking_chars} caracteres ocultos")
+        return " · ".join(parts)
 
 
 def print_stream(chunks: Iterator[str]) -> str:
