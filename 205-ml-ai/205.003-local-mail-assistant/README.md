@@ -1,6 +1,6 @@
 # 205.003 — Local Mail Assistant
 
-Asistente de emails que corre **100 % en local, sin GPU**: traduce, formaliza, acorta, corrige y redacta respuestas con un LLM pequeño servido por [Ollama](https://ollama.com). El texto de los emails no sale nunca del portátil.
+Asistente que corre **100 % en local, sin GPU**, con un LLM pequeño servido por [Ollama](https://ollama.com): traduce, formaliza, acorta, corrige y responde emails, y **documenta código** (SQL, procedimientos, paquetes SSIS). Ni los emails ni el código de clientes salen del portátil.
 
 ## Stack
 
@@ -18,8 +18,9 @@ Asistente de emails que corre **100 % en local, sin GPU**: traduce, formaliza, a
 | 1 | CLI + prompts por acción + tests | ✅ |
 | 2 | Pantalla de chat: pegar → elegir acción → copiar | ✅ |
 | 3 | Modo debug (probabilidades por palabra) + valoraciones 👍/👎 | ✅ |
-| 4 | Benchmark de modelos con emails reales (calidad vs. tokens/s) | 🔜 |
-| 5 | Atajo de teclado global (portapapeles → resultado) | 🔜 |
+| 4 | 📄 Documentar código: SQL, `.dtsx` (SSIS), Python → Markdown + propuesta dbt | ✅ |
+| 5 | Benchmark de modelos con emails reales (calidad vs. tokens/s) | 🔜 |
+| 6 | Atajo de teclado global (portapapeles → resultado) | 🔜 |
 
 ## Instalación
 
@@ -45,6 +46,16 @@ mail-ui
 ```
 
 Se abre en el navegador (`http://localhost:8501`). Eliges la acción, el idioma y el tono en la barra lateral, pegas el email y pulsas Enter. El resultado tiene un botón de copiar arriba a la derecha. Para cerrarla: `Ctrl+C` en la terminal.
+
+### 📄 Documentar código
+
+Elige **📄 Documentar código** en la barra lateral y pega el código o sube un archivo (`.sql`, `.dtsx`, `.py`…). Devuelve Markdown con: resumen, entradas, salidas, paso a paso, reglas de negocio, riesgos y **propuesta de modelos dbt**. Botón para descargar el `.md`.
+
+- **Paquetes SSIS (`.dtsx`)**: el XML no se manda entero. `extractors.py` saca solo lo útil (conexiones, variables, tareas en orden, SQL de cada tarea y componente, expresiones, precedencias) y **oculta las contraseñas** de las cadenas de conexión.
+- **`.sql` de SSMS** guardados en UTF-16: se detecta la codificación sola.
+- Usa su propio modelo y contexto (`[acciones.documentar]` en `config.toml`): por defecto `qwen3.5:9b` con 16k tokens. Necesitas `ollama pull qwen3.5:9b`.
+- Si el código no cabe en el contexto, la pantalla avisa (Ollama recortaría en silencio).
+- Desde terminal: `mail documentar procedimiento.sql > doc.md`
 
 ### Modo debug y valoraciones
 
@@ -79,7 +90,7 @@ Acciones: `traducir`, `formalizar`, `acortar`, `corregir`, `responder`.
 | 16 GB | `gemma4:e4b` · `qwen3.5:4b` | **Punto dulce** calidad/velocidad, buen multilingüe |
 | 32 GB+ | modelos 7–8B | Mejor traducción, más lento en CPU |
 
-Cambia el modelo en `config.toml` o con `MAIL_ASSISTANT_MODEL=qwen3.5:4b`.
+Cambia el modelo en `config.toml` (general o por acción en `[acciones.<nombre>]`) o con `MAIL_ASSISTANT_MODEL=qwen3.5:4b`.
 Comprueba los nombres exactos en [ollama.com/library](https://ollama.com/library): las etiquetas cambian a menudo.
 
 ## Cómo funciona
@@ -116,7 +127,7 @@ Puntos interesantes: `ui.py` → `if text:` · `actions.py` → `build_prompt` �
 
 - **Prompts**: edita `prompts/<accion>.md`. Variables: `{texto}`, `{idioma}`, `{tono}`, `{firma}`.
 - **Acción nueva**: crea `prompts/mi_accion.md` y ya aparece en `mail --listar`.
-- **Reglas globales** (no inventar, conservar cifras…): `prompts/system.md`.
+- **Reglas globales** (no inventar, conservar cifras…): `prompts/system.md`. Una acción puede tener reglas propias en `prompts/system/<accion>.md` (como `documentar`).
 - **Firma, idioma y tono por defecto**: `config.toml`.
 
 ## Estructura
@@ -124,7 +135,7 @@ Puntos interesantes: `ui.py` → `if text:` · `actions.py` → `build_prompt` �
 ```
 205.003-local-mail-assistant/
 ├── config.toml
-├── prompts/             # system.md + un .md por acción
+├── prompts/             # system.md + un .md por acción (+ system/ por acción)
 ├── src/mail_assistant/
 │   ├── llm.py           # cliente Ollama (streaming + tokens/s)
 │   ├── actions.py       # carga y rellena prompts
@@ -132,10 +143,11 @@ Puntos interesantes: `ui.py` → `if text:` · `actions.py` → `build_prompt` �
 │   ├── cli.py           # comando `mail`
 │   ├── ui.py            # pantalla de chat (Streamlit)
 │   ├── launcher.py      # comando `mail-ui`
+│   ├── extractors.py    # lee .sql (UTF-16) y resume .dtsx
 │   ├── debug.py         # probabilidades → colores y dudas
 │   └── feedback.py      # valoraciones 👍/👎
 ├── data/                # tus valoraciones (local, no se sube)
-├── examples/            # emails de prueba
+├── examples/            # email, procedimiento SQL y paquete SSIS de prueba
 └── tests/               # pytest, sin necesidad de Ollama
 ```
 

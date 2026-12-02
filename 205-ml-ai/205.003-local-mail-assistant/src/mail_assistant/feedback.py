@@ -12,16 +12,16 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from .actions import system_prompt_path
 from .config import PROJECT_ROOT, PROMPTS_DIR
 
 FEEDBACK_FILE = PROJECT_ROOT / "data" / "feedback.jsonl"
 
 
 def prompt_version(action: str) -> str:
-    """Huella corta de system.md + <accion>.md: si editas un prompt, cambia, y puedes comparar versiones."""
+    """Huella corta del prompt system + <accion>.md: si editas un prompt, cambia, y puedes comparar versiones."""
     h = hashlib.sha1()
-    for name in ("system.md", f"{action}.md"):
-        path = PROMPTS_DIR / name
+    for path in (system_prompt_path(action), PROMPTS_DIR / f"{action}.md"):
         if path.exists():
             h.update(path.read_bytes())
     return h.hexdigest()[:8]

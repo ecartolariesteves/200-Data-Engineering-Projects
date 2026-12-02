@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" DTS:refId="Package" DTS:ObjectName="CargaDimCliente" DTS:ExecutableType="Microsoft.Package">
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[ERP]" DTS:ObjectName="ERP" DTS:DTSID="{11111111-AAAA-0000-0000-000000000001}" DTS:CreationName="OLEDB">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectionString="Data Source=srv-erp;Initial Catalog=ERP;User ID=etl;Password=Sup3rS3cret;Provider=SQLNCLI11.1;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[DW]" DTS:ObjectName="DW" DTS:DTSID="{22222222-BBBB-0000-0000-000000000002}" DTS:CreationName="OLEDB">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectionString="Data Source=srv-dw;Initial Catalog=DW;Integrated Security=SSPI;Provider=SQLNCLI11.1;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:Namespace="User" DTS:ObjectName="FechaCorte" DTS:Expression="DATEADD(&quot;dd&quot;, -7, GETDATE())">
+      <DTS:VariableValue>2026-11-23</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\Truncar staging" DTS:ObjectName="Truncar staging" DTS:ExecutableType="Microsoft.ExecuteSQLTask">
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" SQLTask:Connection="{22222222-BBBB-0000-0000-000000000002}" SQLTask:SqlStatementSource="TRUNCATE TABLE stg.Cliente;" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Cargar clientes" DTS:ObjectName="Cargar clientes" DTS:ExecutableType="Microsoft.Pipeline">
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+            <component refId="Package\Cargar clientes\Origen ERP" componentClassID="Microsoft.OLEDBSource" name="Origen ERP">
+              <properties>
+                <property name="SqlCommand">SELECT CodCliente, Nombre, Pais, FechaAlta, Bloqueado
+FROM dbo.Clientes
+WHERE FechaModif &gt;= ?</property>
+                <property name="CommandTimeout">0</property>
+              </properties>
+              <connections>
+                <connection refId="Package\Cargar clientes\Origen ERP.Connections[OleDbConnection]" connectionManagerRefId="Package.ConnectionManagers[ERP]" />
+              </connections>
+            </component>
+            <component refId="Package\Cargar clientes\Columnas derivadas" componentClassID="Microsoft.DerivedColumn" name="Columnas derivadas">
+              <outputs>
+                <output name="Derived Column Output">
+                  <outputColumns>
+                    <outputColumn name="PaisNormalizado">
+                      <properties>
+                        <property name="Expression">#{Package\Cargar clientes\Origen ERP.Outputs[OLE DB Source Output].Columns[Pais]}</property>
+                        <property name="FriendlyExpression">UPPER(TRIM(Pais)) == "" ? "DESCONOCIDO" : UPPER(TRIM(Pais))</property>
+                      </properties>
+                    </outputColumn>
+                  </outputColumns>
+                </output>
+              </outputs>
+            </component>
+            <component refId="Package\Cargar clientes\Destino staging" componentClassID="Microsoft.OLEDBDestination" name="Destino staging">
+              <properties>
+                <property name="OpenRowset">[stg].[Cliente]</property>
+              </properties>
+              <connections>
+                <connection refId="x" connectionManagerRefId="Package.ConnectionManagers[DW]" />
+              </connections>
+            </component>
+          </components>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Merge DimCliente" DTS:ObjectName="Merge DimCliente" DTS:ExecutableType="Microsoft.ExecuteSQLTask">
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" SQLTask:Connection="{22222222-BBBB-0000-0000-000000000002}" SQLTask:SqlStatementSource="EXEC dw.usp_MergeDimCliente;" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:From="Package\Truncar staging" DTS:To="Package\Cargar clientes" />
+    <DTS:PrecedenceConstraint DTS:From="Package\Cargar clientes" DTS:To="Package\Merge DimCliente" DTS:Value="0" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

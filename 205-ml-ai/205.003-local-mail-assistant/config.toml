@@ -5,8 +5,14 @@ host = "http://localhost:11434"
 temperature = 0.2   # bajo = más fiel al original
 think = false       # sin "razonamiento" oculto: mucho más rápido en CPU
 keep_alive = "60m"  # tiempo que el modelo sigue en RAM tras usarlo (evita la carga lenta)
+num_ctx = 8192      # "memoria de trabajo" en tokens (prompt + respuesta). Más = más RAM
 
 [email]
 default_target_language = "inglés"
 default_tone = "profesional y cordial"
 signature_name = "Edgar"
+
+# Ajustes por acción (opcional): modelo y contexto propios
+[acciones.documentar]
+model = "qwen3.5:9b"   # mejor con código que gemma4:e4b; necesita: ollama pull qwen3.5:9b
+num_ctx = 16384        # procedimientos largos y paquetes SSIS

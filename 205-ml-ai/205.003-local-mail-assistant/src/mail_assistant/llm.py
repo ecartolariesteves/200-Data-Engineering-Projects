@@ -21,7 +21,8 @@ class _ThinkingUnsupported(OllamaError):
 
 class OllamaClient:
     def __init__(self, host: str, model: str, temperature: float = 0.2, timeout: int = 300,
-                 keep_alive: str = "60m", think: bool | None = False, debug: bool = False):
+                 keep_alive: str = "60m", think: bool | None = False, debug: bool = False,
+                 num_ctx: int | None = None):
         self.host = host.rstrip("/")
         self.model = model
         self.temperature = temperature
@@ -30,6 +31,7 @@ class OllamaClient:
         # think=False: desactiva el "razonamiento" oculto de modelos como Gemma 4 / Qwen 3.
         # Para traducir emails no aporta y en CPU puede multiplicar el tiempo de respuesta.
         self.think = think
+        self.num_ctx = num_ctx  # tokens de contexto; Ollama RECORTA en silencio lo que no quepa
         self.debug = debug  # True: pide a Ollama las probabilidades de cada token y sus alternativas
         self.last_stats: dict | None = None
         self.last_payload: dict | None = None  # petición exacta enviada (para el modo debug)
@@ -81,6 +83,8 @@ class OllamaClient:
             "keep_alive": self.keep_alive,
             "options": {"temperature": self.temperature},
         }
+        if self.num_ctx:
+            payload["options"]["num_ctx"] = self.num_ctx
         if self.think is not None:
             payload["think"] = self.think
         if self.debug:
@@ -106,7 +110,10 @@ class OllamaClient:
 
     def preload(self) -> None:
         """Carga el modelo en memoria sin generar nada (petición vacía a /api/generate)."""
-        with self._post("/api/generate", {"model": self.model, "keep_alive": self.keep_alive}) as resp:
+        payload = {"model": self.model, "keep_alive": self.keep_alive}
+        if self.num_ctx:  # mismo contexto que el chat; si no, Ollama recargaría el modelo
+            payload["options"] = {"num_ctx": self.num_ctx}
+        with self._post("/api/generate", payload) as resp:
             resp.read()
 
     def chat(self, system: str, user: str) -> str:
@@ -117,6 +124,13 @@ class OllamaClient:
         if not stats or not stats.get("eval_duration"):
             return None
         return stats["eval_count"] / (stats["eval_duration"] / 1e9)
+
+    def was_truncated(self) -> bool:
+        """True si el texto + respuesta llenaron el contexto: Ollama habrá descartado parte."""
+        s = self.last_stats or {}
+        if not self.num_ctx or not s:
+            return False
+        return s.get("prompt_eval_count", 0) + s.get("eval_count", 0) >= self.num_ctx - 32
 
     def stats_line(self) -> str:
         """Desglose del tiempo: dónde se va cada segundo (útil para elegir modelo)."""
@@ -134,6 +148,11 @@ class OllamaClient:
         if self.thinking_chars:
             parts.append(f"⚠️ pensó {self.thinking_chars} caracteres ocultos")
         return " · ".join(parts)
+
+
+def estimate_tokens(text: str) -> int:
+    """Aproximación rápida (~3,5 caracteres por token; el código suele salir algo peor)."""
+    return int(len(text) / 3.5)
 
 
 def print_stream(chunks: Iterator[str]) -> str:
