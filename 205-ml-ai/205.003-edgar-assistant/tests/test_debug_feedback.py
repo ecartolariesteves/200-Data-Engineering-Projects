@@ -1,6 +1,6 @@
 import math
 
-from mail_assistant import debug, feedback
+from edgar_assistant import debug, feedback
 
 
 def lp(token, p, alts=()):

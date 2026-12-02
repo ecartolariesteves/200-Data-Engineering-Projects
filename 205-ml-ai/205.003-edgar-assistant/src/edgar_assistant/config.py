@@ -1,7 +1,7 @@
 """
 config.py
 Lee config.toml (raíz del proyecto). Se puede sobrescribir con variables de entorno:
-  MAIL_ASSISTANT_MODEL, OLLAMA_HOST
+  EDGAR_ASSISTANT_MODEL, OLLAMA_HOST
 """
 
 import os
@@ -29,7 +29,7 @@ class Settings:
 
     def model_for(self, action: str) -> str:
         """Modelo de la acción si config.toml lo define; si no, el general."""
-        if os.getenv("MAIL_ASSISTANT_MODEL"):
+        if os.getenv("EDGAR_ASSISTANT_MODEL"):
             return self.model
         return self.actions.get(action, {}).get("model", self.model)
 
@@ -42,7 +42,7 @@ def load_settings(path: Path = DEFAULT_CONFIG) -> Settings:
     llm = data.get("llm", {})
     email = data.get("email", {})
     return Settings(
-        model=os.getenv("MAIL_ASSISTANT_MODEL", llm.get("model", "gemma4:e4b")),
+        model=os.getenv("EDGAR_ASSISTANT_MODEL", llm.get("model", "gemma4:e4b")),
         host=os.getenv("OLLAMA_HOST", llm.get("host", "http://localhost:11434")),
         temperature=float(llm.get("temperature", 0.2)),
         keep_alive=str(llm.get("keep_alive", "60m")),

@@ -1,4 +1,4 @@
-from mail_assistant.actions import available_actions, build_prompt, load_system_prompt
+from edgar_assistant.actions import available_actions, build_prompt, load_system_prompt
 
 
 def test_actions_disponibles():

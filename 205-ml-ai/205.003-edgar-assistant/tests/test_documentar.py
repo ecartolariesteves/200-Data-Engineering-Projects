@@ -2,10 +2,10 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from mail_assistant.actions import available_actions, build_prompt, load_system_prompt
-from mail_assistant.config import load_settings
-from mail_assistant.extractors import decode, read_source
-from mail_assistant.llm import OllamaClient
+from edgar_assistant.actions import available_actions, build_prompt, load_system_prompt
+from edgar_assistant.config import load_settings
+from edgar_assistant.extractors import decode, read_source
+from edgar_assistant.llm import OllamaClient
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 

@@ -1,13 +1,13 @@
 """
 cli.py
 Uso:
-  mail traducir --a inglés < email.txt
-  mail formalizar archivo.txt
-  pbpaste | mail acortar            (macOS)
-  Get-Clipboard | mail corregir     (Windows PowerShell)
-  mail documentar procedimiento.sql > doc.md
-  mail documentar paquete.dtsx      (extrae lo relevante del XML de SSIS)
-  mail --listar
+  edgar traducir --a inglés < email.txt
+  edgar formalizar archivo.txt
+  pbpaste | edgar acortar            (macOS)
+  Get-Clipboard | edgar corregir     (Windows PowerShell)
+  edgar documentar procedimiento.sql > doc.md
+  edgar documentar paquete.dtsx      (extrae lo relevante del XML de SSIS)
+  edgar --listar
 """
 
 import argparse
@@ -22,7 +22,7 @@ from .llm import OllamaClient, OllamaError, print_stream
 
 def main(argv: list[str] | None = None) -> int:
     settings = load_settings()
-    parser = argparse.ArgumentParser(prog="mail", description="Asistente local de emails (Ollama)")
+    parser = argparse.ArgumentParser(prog="edgar", description="Edgar Assistant: emails y documentación de código con IA local (Ollama)")
     parser.add_argument("accion", nargs="?", help="Acción a ejecutar (ver --listar)")
     parser.add_argument("archivo", nargs="?", help="Archivo con el email. Si no, lee de stdin")
     parser.add_argument("--a", dest="idioma", default=settings.default_target_language,

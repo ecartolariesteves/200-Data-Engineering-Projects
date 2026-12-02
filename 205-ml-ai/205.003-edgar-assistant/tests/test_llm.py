@@ -1,7 +1,7 @@
 import json
 from unittest.mock import patch
 
-from mail_assistant.llm import OllamaClient
+from edgar_assistant.llm import OllamaClient
 
 
 class FakeResp:

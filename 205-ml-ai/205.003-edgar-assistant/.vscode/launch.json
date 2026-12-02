@@ -1,5 +1,5 @@
 {
-  // Abre ESTA carpeta en VS Code (205.003-local-mail-assistant) y pulsa F5.
+  // Abre ESTA carpeta en VS Code (205.003-edgar-assistant) y pulsa F5.
   // Requiere la extensión "Python Debugger" (ms-python.debugpy).
   "version": "0.2.0",
   "configurations": [
@@ -9,12 +9,8 @@
       "type": "debugpy",
       "request": "launch",
       "module": "streamlit",
-      "args": [
-        "run", "src/mail_assistant/ui.py",
-        "--server.fileWatcherType", "none",
-        "--browser.gatherUsageStats", "false",
-        "--client.toolbarMode", "minimal"
-      ],
+      // Tema, puerto (8765) y demás ajustes: .streamlit/config.toml. Cierra la app antes de depurar.
+      "args": ["run", "src/edgar_assistant/ui.py"],
       "cwd": "${workspaceFolder}",
       "justMyCode": true
     },
@@ -23,7 +19,7 @@
       "name": "⌨️ Terminal – traducir ejemplo",
       "type": "debugpy",
       "request": "launch",
-      "module": "mail_assistant.cli",
+      "module": "edgar_assistant.cli",
       "args": ["traducir", "examples/email_es.txt", "--stats"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",

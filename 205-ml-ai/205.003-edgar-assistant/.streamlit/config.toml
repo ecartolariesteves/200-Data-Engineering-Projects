@@ -1,0 +1,26 @@
+# Configuración de la pantalla. Streamlit la lee porque edgar-ui / edgar-app arrancan desde esta carpeta.
+
+[theme]
+base = "dark"
+primaryColor = "#E3A93B"             # ámbar de subrayador: acciones y selección
+backgroundColor = "#1A1D23"          # pizarra
+secondaryBackgroundColor = "#242832"
+textColor = "#E8E4DA"                # papel
+borderColor = "#343a46"
+font = "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
+codeFont = "'Cascadia Mono', 'Cascadia Code', Consolas, monospace"
+baseRadius = "0.5rem"
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#15181d"
+
+[server]
+port = 8765
+fileWatcherType = "none"             # evita el error de watchdog en Windows + Python 3.13
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

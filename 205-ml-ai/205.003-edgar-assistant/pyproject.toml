@@ -1,0 +1,27 @@
+[project]
+name = "edgar-assistant"
+version = "0.2.0"
+description = "Edgar Assistant: emails y documentación de código con un LLM local en CPU (Ollama)"
+requires-python = ">=3.11"
+dependencies = ["streamlit>=1.45"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+edgar = "edgar_assistant.cli:main"
+edgar-ui = "edgar_assistant.launcher:main"
+
+[project.gui-scripts]
+# Sin consola: es lo que abre el acceso directo del escritorio
+edgar-app = "edgar_assistant.app:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
